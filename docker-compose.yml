@@ -1,0 +1,133 @@
+services:
+  migrate:
+    build:
+      context: ./backend
+    restart: "no"
+    container_name: "war_asset_${ENV}_migrate"
+    command: ["migrate"]
+    environment:
+      - ENV=${ENV}
+      - DATABASE_URL=${DATABASE_URL}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - war_asset_network
+    volumes:
+      - /var/war_asset_logs/${ENV}:/usr/src/app/logs
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+
+  indexer:
+    build:
+      context: ./backend
+    restart: on-failure
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+    container_name: "war_asset_${ENV}_indexer"
+    command: ["indexer"]
+    environment:
+      - ENV=${ENV}
+      - DATABASE_URL=${DATABASE_URL}
+      - RPC_URL=${RPC_URL}
+      - COMPLIANCE_REGISTRY=${COMPLIANCE_REGISTRY}
+      - ORACLE=${ORACLE}
+      - WAT=${WAT}
+      - USDC=${USDC}
+      - MINIATURE_NFT=${MINIATURE_NFT}
+      - MARKETPLACE=${MARKETPLACE}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    networks:
+      - war_asset_network
+    volumes:
+      - /var/war_asset_logs/${ENV}:/usr/src/app/logs
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+
+  api:
+    build:
+      context: ./backend
+    restart: on-failure
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+    container_name: "war_asset_${ENV}_api"
+    command: ["api"]
+    environment:
+      - ENV=${ENV}
+      - DATABASE_URL=${DATABASE_URL}
+      - API_PORT=${API_PORT}
+      - HTTP_SECRET=${HTTP_SECRET}
+      - JWT_ISSUER=${JWT_ISSUER}
+      - OTP_SECRET=${OTP_SECRET}
+      - MAILGUN_API_KEY=${MAILGUN_API_KEY}
+      - MAILGUN_DOMAIN=${MAILGUN_DOMAIN}
+      - MAILGUN_FROM=${MAILGUN_FROM}
+      - PINATA_API_KEY=${PINATA_API_KEY}
+      - PINATA_API_SECRET=${PINATA_API_SECRET}
+      - PINATA_JWT=${PINATA_JWT}
+      - PINATA_GATEWAY_BASE=${PINATA_GATEWAY_BASE}
+      - RPC_URL=${RPC_URL}
+      - BACKEND_PRIVATE_KEY=${BACKEND_PRIVATE_KEY}
+      - COMPLIANCE_REGISTRY=${COMPLIANCE_REGISTRY}
+      - ORACLE=${ORACLE}
+      - WAT=${WAT}
+      - USDC=${USDC}
+      - MINIATURE_NFT=${MINIATURE_NFT}
+      - MARKETPLACE=${MARKETPLACE}
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    networks:
+      - war_asset_network
+    volumes:
+      - /var/war_asset_logs/${ENV}:/usr/src/app/logs
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+
+  db:
+    image: postgres:alpine
+    restart: on-failure
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      retries: 3
+      timeout: 3s
+    container_name: "war_asset_${ENV}_db"
+    environment:
+      TZ: Europe/Paris
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    networks:
+      - war_asset_network
+    volumes:
+      - war_asset_data:/var/lib/postgresql/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+
+volumes:
+  war_asset_data:
+    name: "war_asset_data_${ENV}"
+
+networks:
+  war_asset_network:
+    name: "war_asset_network_${ENV}"
+    external: false

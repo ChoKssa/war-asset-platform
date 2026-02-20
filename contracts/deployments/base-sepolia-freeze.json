@@ -1,0 +1,16 @@
+{
+	"chain_id": 84532,
+	"compliance_registry": "0xC3F7eE6FDa4463B575f54893407D5d647b873f33",
+	"deployer": "0x43A9c7BDF40959150431B714CEA8FA169F936deB",
+	"marketplace": "0x8b89DDEaF3A6b22AdA3b0142A6bBb2cc341587Fb",
+	"miniature_nft": "0x556Fb843153aDBaB5D8408cd9DF0AE445e567C5C",
+	"mock_usdc": "0x0498C1706607d3b704051782050A2c5A4634be1F",
+	"oracle": "0x3d7Fa0463c5c30c0310A71E73EBc4fB98AB8D110",
+	"univ3_factory": "0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24",
+	"univ3_fee_wat_usdc": 3000,
+	"univ3_lp_position_token_id": 76875,
+	"univ3_nonfungible_position_manager": "0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2",
+	"univ3_pool_wat_usdc_3000": "0x2c496B14B27AF4D0fFb74202444183B1F282D5AF",
+	"univ3_swap_router02": "0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4",
+	"wat": "0x17fDe0536b161d2B4f9A3524A845892F943921c5"
+}
